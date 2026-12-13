@@ -1,0 +1,27 @@
+{
+  "name": "シドウアン｜学習指導案",
+  "short_name": "シドウアン",
+  "description": "日時・単元名・単元の目標・評価規準・単元について・指導計画・本時の目標・展開（導入/展開/まとめ、時間、学習活動、指導上の留意点、評価）・板書計画を入力するだけで、指導案の体裁で印刷できます。展開の分は自動で合計して授業時間と比べます。細案",
+  "id": "/shidouan/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#7c2d12",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
