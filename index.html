@@ -212,7 +212,7 @@ function blank(){const d=demo();return {...d,id:uid(),name:'新しい指導案',
 function defaults(){return {v:1,plans:[demo()],cur:'a1',pv:true}}
 let S=defaults();
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S={...defaults(),...j}}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('保存できませんでした')}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('保存できませんでした')}}
 const A=()=>S.plans.find(p=>p.id===S.cur)||S.plans[0];
 let BIMG='';
 function wa(d){if(!d)return '';const x=parseD(d);const r=x.getFullYear()-2018;return `令和${r}年${x.getMonth()+1}月${x.getDate()}日（${WD[x.getDay()]}）`}
@@ -272,11 +272,11 @@ const ACT={
   async bimg(){const f=await pickImg('image/*');if(!f)return;const u=await new Promise(res=>{const rd=new FileReader();rd.onload=()=>res(rd.result);rd.readAsDataURL(f)});const a=A();if(a.boardImg)DB.del(a.boardImg);const k='b'+uid();await DB.put(k,u);a.boardImg=k;save();render()},
   bimgX(){const a=A();if(a.boardImg)DB.del(a.boardImg);a.boardImg='';save();render()},
   async print(){const a=A();const box=document.createElement('div');box.innerHTML=docHTML(a);const im=box.querySelector('img[data-b]');if(im)im.src=BIMG||await DB.get(a.boardImg).catch(()=>'')||'';printHTML(box.innerHTML,'A4 portrait','15mm 15mm')},
-  async impT(){const f=await pickFile('.json');if(!f)return;try{const j=JSON.parsef.text;if(j.app!=='tangen-keikaku')throw 0;const us=j.plan.units.filter(u=>u.rows?.length);if(!us.length)return toast('単元計画の入った単元がありません');
+  async impT(){const f=await pickFile('.json');if(!f)return;try{const j=JSON.parse(f.text);if(j.app!=='tangen-keikaku')throw 0;const us=j.plan.units.filter(u=>u.rows?.length);if(!us.length)return toast('単元計画の入った単元がありません');
     const r=await dialogOpen('どの単元？',`<select class="inp w100" name="u">${us.map((u,i)=>`<option value="${i}">${esc(u.name)}（${u.rows.length}時間）</option>`).join('')}</select><label class="row" style="margin-top:8px">本時は <input class="inp w4" type="number" name="h" value="1" min="1"> 時間目</label><p class="small muted">単元名・単元の目標・指導計画・本時の目標を入れます。</p>`,[['やめる','ghost','no'],['入れる','main','ok']]);if(r.v!=='ok')return;
-    const u=us[+r.data.u],a=A(),h=+r.data.h||1;a.unit=u.name.replace(/^\d+章\s*/,'');if(u.goal&&!a.goals.知)a.goals.知=u.goal;a.plan=u.rows.map((x,i)=>({n:'',h:String(i+1),t:x.t,ev:x.k||'',now:i+1===h}));const now=u.rows[h-1];if(now)a.goal=now.t;save();render();toast('読みこみました')}catch(e){toast('タンゲンケイカクの書き出しファイルを選んでください')}},
+    const u=us[+r.data.u],a=A(),h=+r.data.h||1;a.unit=u.name.replace(/^\d+章\s*/,'');if(u.goal&&!a.goals.知)a.goals.知=u.goal;a.plan=u.rows.map((x,i)=>({n:'',h:String(i+1),t:x.t,ev:x.k||'',now:i+1===h}));const now=u.rows[h-1];if(now)a.goal=now.t;render();save()&&toast('読みこみました')}catch(e){toast('タンゲンケイカクの書き出しファイルを選んでください')}},
   exp(){download(`指導案_${A().name}.json`,JSON.stringify({app:'shidouan',plan:A()}))},
-  async imp(){const f=await pickFile('.json');if(!f)return;try{const j=JSON.parsef.text;if(j.app!=='shidouan')throw 0;const p=j.plan;p.id=uid();p.boardImg='';S.plans.push(p);S.cur=p.id;save();render();toast('読みこみました')}catch(e){toast('読みこめませんでした')}}};
+  async imp(){const f=await pickFile('.json');if(!f)return;try{const j=JSON.parse(f.text);if(j.app!=='shidouan')throw 0;const p=j.plan;p.id=uid();p.boardImg='';S.plans.push(p);S.cur=p.id;render();save()&&toast('読みこみました')}catch(e){toast('読みこめませんでした')}}};
 let pvT=null;const repv=()=>{clearTimeout(pvT);pvT=setTimeout(()=>{const pv=$('#pv');if(pv){pv.innerHTML=docHTML(A());showImg()}},250)};
 document.addEventListener('click',e=>{const a=A();
   const k=e.target.closest('[data-kind]');if(k){a.kind=k.dataset.kind;save();render();return}
